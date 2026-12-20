@@ -1,0 +1,23 @@
+[Unit]
+Description=Pulsar
+Documentation=https://github.com/whispersync/pulsar
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/pulsar run --dir /var/lib/pulsar
+User=pulsar
+Group=pulsar
+Restart=always
+RestartSec=5
+
+# The Pulsar only needs its own folder, the hardware generator and the network.
+StateDirectory=pulsar
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

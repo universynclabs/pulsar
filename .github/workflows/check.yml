@@ -1,0 +1,21 @@
+name: check
+
+on: [push, pull_request]
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y libsodium-dev libcurl4-openssl-dev clang-format clang-tidy
+      - run: make check
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install libsodium
+      - run: make
+      - run: make PROFILE=universync
+      - run: make test
