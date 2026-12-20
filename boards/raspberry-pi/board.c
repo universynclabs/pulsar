@@ -30,10 +30,11 @@
 #define HARDWARE_RANDOM_MAJOR 10
 #define HARDWARE_RANDOM_MINOR 183
 #define ACTIVE_GENERATOR_PATH "/sys/class/misc/hw_random/rng_current"
+#define PLATFORM_DEVICES_PATH "/sys/bus/platform/devices"
 #define GENERATOR_NAME_SIZE 64
 
-/* The generators inside the main chip of a Raspberry Pi. */
-static const char *const trusted_generators[] = {"iproc-rng200", "bcm2835-rng"};
+/* The drivers of the generators inside the main chip of a Raspberry Pi. */
+static const char *const trusted_drivers[] = {"iproc-rng200", "bcm2835-rng"};
 
 typedef struct {
     int destination;
@@ -72,13 +73,42 @@ static int read_active_generator(char name[GENERATOR_NAME_SIZE]) {
     return 0;
 }
 
-static bool is_trusted_generator(const char *name) {
-    for (size_t i = 0; i < sizeof(trusted_generators) / sizeof(trusted_generators[0]); i++) {
-        if (strcmp(name, trusted_generators[i]) == 0) {
+static bool is_trusted_driver(const char *driver) {
+    for (size_t i = 0; i < sizeof(trusted_drivers) / sizeof(trusted_drivers[0]); i++) {
+        if (strcmp(driver, trusted_drivers[i]) == 0) {
             return true;
         }
     }
     return false;
+}
+
+/*
+ * Linux names the active generator after its driver or after its device.
+ * The driver of that device names the chip.
+ */
+static bool is_trusted_generator(const char *name) {
+    char driver_link[PATH_SIZE];
+    char driver_path[PATH_SIZE];
+
+    if (is_trusted_driver(name)) {
+        return true;
+    }
+    if (name[0] == '\0' || strchr(name, '/') != NULL) {
+        return false;
+    }
+    int written =
+        snprintf(driver_link, sizeof(driver_link), "%s/%s/driver", PLATFORM_DEVICES_PATH, name);
+    if (written < 0 || (size_t)written >= sizeof(driver_link)) {
+        return false;
+    }
+    ssize_t length = readlink(driver_link, driver_path, sizeof(driver_path) - 1);
+    if (length <= 0) {
+        return false;
+    }
+    driver_path[length] = '\0';
+
+    const char *last_slash = strrchr(driver_path, '/');
+    return is_trusted_driver(last_slash != NULL ? last_slash + 1 : driver_path);
 }
 
 /*
