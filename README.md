@@ -36,10 +36,12 @@ The signature is Ed25519 over the five other values, in this order, one per line
 
 | Family       | Status      | Boards                                                     |
 | ------------ | ----------- | ---------------------------------------------------------- |
-| Raspberry Pi | In progress | Any model with Raspberry Pi OS and `/dev/hwrng`            |
+| Raspberry Pi | Works       | Any model with Raspberry Pi OS and `/dev/hwrng`            |
 | ESP32        | Planned     | Any ESP32 board                                            |
 
 Reference boards: Raspberry Pi 4, M5Stack AtomS3 Lite, M5Stack Atom Matrix, M5Stack CoreS3 Lite.
+
+Tested on: Raspberry Pi 4.
 
 How-to: [Raspberry Pi](boards/raspberry-pi/README.md)
 

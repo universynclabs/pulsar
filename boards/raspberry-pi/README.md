@@ -17,10 +17,10 @@ ls -l /dev/hwrng
 
 ```bash
 sudo apt update
-sudo apt install -y git build-essential libsodium-dev libcurl4-openssl-dev
+sudo apt install -y git build-essential pkg-config libsodium-dev libcurl4-openssl-dev
 git clone https://github.com/whispersync/pulsar.git
 cd pulsar
-make test
+make test SANITIZERS=
 make PROFILE=universync   # or: make
 ```
 

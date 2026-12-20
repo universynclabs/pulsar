@@ -2,6 +2,7 @@
 # make PROFILE=universync   build/pulsar-universync
 # make DEVELOPMENT=1        build/pulsar-generic-dev, with the development options
 # make test                 unit tests, both profiles
+# make test SANITIZERS=     the same, without the checkers of the compiler
 # make format               apply clang-format
 # make lint                 clang-format and clang-tidy, no change
 # make check                lint, build both profiles, test
