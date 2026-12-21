@@ -18,7 +18,7 @@ ls -l /dev/hwrng
 ```bash
 sudo apt update
 sudo apt install -y git build-essential pkg-config libsodium-dev libcurl4-openssl-dev
-git clone https://github.com/whispersync/pulsar.git
+git clone https://github.com/universynclabs/pulsar.git
 cd pulsar
 make test SANITIZERS=
 make PROFILE=universync   # or: make

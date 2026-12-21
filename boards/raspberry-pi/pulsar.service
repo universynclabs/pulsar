@@ -1,6 +1,6 @@
 [Unit]
 Description=Pulsar
-Documentation=https://github.com/whispersync/pulsar
+Documentation=https://github.com/universynclabs/pulsar
 Wants=network-online.target
 After=network-online.target
 
