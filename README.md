@@ -52,7 +52,7 @@ How-to: [Raspberry Pi](boards/raspberry-pi/README.md)
 
 ## Build
 
-Requires a C compiler, libsodium and libcurl. `make check` also requires clang-format and clang-tidy.
+Requires a C compiler, libsodium and libcurl. `make check` also requires clang-format and clang-tidy. On macOS: `brew install libsodium`.
 
 ```bash
 make                      # build/pulsar-generic
@@ -86,16 +86,13 @@ interval_seconds = 1
 
 ## Development
 
-A standard build exits at start if the hardware generator is not available. A development build accepts another random source with `--random-device` and logs it at every start.
-
 ```bash
-brew install libsodium   # macOS
-make DEVELOPMENT=1
-mkdir -p .pulsar && echo "url = http://localhost:8787/" > .pulsar/pulsar.conf
-build/pulsar-generic-dev run --dir .pulsar --random-device /dev/urandom --verbose
+make dev
 ```
 
-`--trust-clock` skips the clock synchronization check on Linux.
+Builds the development build and runs it from `.pulsar`, with `/dev/urandom` as the random source. Pulses are sent to the `url` in `.pulsar/pulsar.conf`, `http://localhost:8787/` by default.
+
+A standard build exits at start if the hardware generator is not available. A development build accepts another random source and logs it at every start.
 
 ## Code
 

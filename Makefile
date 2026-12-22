@@ -1,6 +1,8 @@
 # make                      build/pulsar-generic
 # make PROFILE=universync   build/pulsar-universync
 # make DEVELOPMENT=1        build/pulsar-generic-dev, with the development options
+# make dev                  build and run the development build from .pulsar
+# make install              install the build on a Raspberry Pi, with sudo
 # make test                 unit tests, both profiles
 # make test SANITIZERS=     the same, without the checkers of the compiler
 # make format               apply clang-format
@@ -55,6 +57,20 @@ build/test-%: $(TESTS) $(CORE) profiles/%.c $(HEADERS)
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SANITIZERS) $(SODIUM_CFLAGS) -o $@ $(TESTS) $(CORE) profiles/$*.c $(SODIUM_LIBS)
 
+DEVELOPMENT_DIRECTORY := .pulsar
+DEVELOPMENT_URL := http://localhost:8787/
+
+dev:
+	$(MAKE) PROFILE=generic DEVELOPMENT=1
+	@mkdir -p $(DEVELOPMENT_DIRECTORY)
+	@test -f $(DEVELOPMENT_DIRECTORY)/pulsar.conf || \
+		echo "url = $(DEVELOPMENT_URL)" > $(DEVELOPMENT_DIRECTORY)/pulsar.conf
+	build/pulsar-generic-dev run --dir $(DEVELOPMENT_DIRECTORY) --random-device /dev/urandom \
+		--trust-clock --verbose
+
+install: build/pulsar-$(PROFILE)$(SUFFIX)
+	boards/raspberry-pi/install.sh $<
+
 test: build/test-generic build/test-universync
 	./build/test-generic
 	./build/test-universync
@@ -76,4 +92,4 @@ check: lint
 clean:
 	rm -rf build
 
-.PHONY: test format lint check clean
+.PHONY: dev install test format lint check clean

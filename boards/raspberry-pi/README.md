@@ -20,14 +20,15 @@ sudo apt update
 sudo apt install -y git build-essential pkg-config libsodium-dev libcurl4-openssl-dev
 git clone https://github.com/universynclabs/pulsar.git
 cd pulsar
-make test SANITIZERS=
-make PROFILE=universync   # or: make
+make PROFILE=universync
 ```
+
+Omit `PROFILE=universync` to build the generic profile.
 
 ## 4. Install
 
 ```bash
-sudo boards/raspberry-pi/install.sh build/pulsar-universync
+sudo make install PROFILE=universync
 ```
 
 The script installs a service that starts at every boot and runs as the `pulsar` user. It enables network time and prints the public key.
@@ -65,7 +66,7 @@ interval_seconds = 1
 ```bash
 git pull
 make PROFILE=universync
-sudo boards/raspberry-pi/install.sh build/pulsar-universync
+sudo make install PROFILE=universync
 ```
 
 The device key and the settings are preserved.

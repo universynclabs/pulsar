@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs a built Pulsar on a Raspberry Pi and starts it at every boot.
 #
-#   sudo boards/raspberry-pi/install.sh build/pulsar-universync
+#   sudo make install PROFILE=universync
 set -eu
 
 program="${1:-}"
