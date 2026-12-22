@@ -41,7 +41,7 @@ BOARD := boards/raspberry-pi/board.c boards/raspberry-pi/main.c
 PROFILES := profiles/generic.c profiles/universync.c
 TESTS := tests/main.c tests/fake_board.c tests/test_pulse.c tests/test_device_key.c \
 	tests/test_settings.c tests/test_run.c
-HEADERS := core/pulsar.h core/board.h boards/raspberry-pi/board_pi.h tests/check.h tests/fake_board.h
+HEADERS := core/pulsar.h core/board.h boards/raspberry-pi/board_raspberry_pi.h tests/check.h tests/fake_board.h
 SOURCES := $(CORE) $(BOARD) $(PROFILES) $(TESTS)
 
 build/pulsar-$(PROFILE)$(SUFFIX): $(CORE) $(BOARD) profiles/$(PROFILE).c $(HEADERS)

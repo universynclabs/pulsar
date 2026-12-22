@@ -6,7 +6,7 @@
 
 #include "../../core/board.h"
 #include "../../core/pulsar.h"
-#include "board_pi.h"
+#include "board_raspberry_pi.h"
 
 #ifdef PULSAR_DEVELOPMENT
 #define BUILD_KIND ", development build"
@@ -18,7 +18,7 @@ typedef enum { COMMAND_RUN, COMMAND_KEY, COMMAND_ONCE, COMMAND_VERSION, COMMAND_
 
 typedef struct {
     command command;
-    board_pi_options board;
+    board_raspberry_pi_options board;
     pulsar_run_options run;
 } arguments;
 
@@ -161,7 +161,7 @@ static int start_pulsar(const arguments *args) {
     char error[PULSAR_ERROR_SIZE];
     bool was_key_created;
 
-    if (sodium_init() < 0 || board_pi_start(&args->board) != 0) {
+    if (sodium_init() < 0 || board_raspberry_pi_start(&args->board) != 0) {
         return -1;
     }
     if (pulsar_device_key_load_or_create(&key, &was_key_created) != 0) {
@@ -191,7 +191,7 @@ static int start_pulsar(const arguments *args) {
 int main(int argc, char **argv) {
     arguments args = {
         .command = COMMAND_RUN,
-        .board = {.directory = BOARD_PI_DEFAULT_DIRECTORY},
+        .board = {.directory = BOARD_RASPBERRY_PI_DEFAULT_DIRECTORY},
         .run = {false, 0},
     };
 

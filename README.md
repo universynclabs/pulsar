@@ -27,14 +27,14 @@ The signature is Ed25519 over the five other values, in this order, one per line
 
 - **Hardware randomness only.** The number goes into the pulse as the generator gave it. The Pulsar checks at every draw that the generator is the one inside the chip, and sends nothing otherwise.
 - **Pure sender.** Each pulse is sent once, live. A lost pulse is never sent later.
-- **The device key stays on the device.** It is created at first start. Only the public half is shown.
+- **The device key stays on the board.** It is created at first start. Only the public half is shown.
 - **Exact time.** The time of a pulse is its identity. Nothing is sent until the network has set the clock, and time only moves forward.
 - **Up to three web addresses.** A slow one never delays the others.
 - **Manual updates.** A Pulsar never updates itself.
 
 ## Boards
 
-| Family       | Status      | Boards                                                     |
+| Family       | Status      | Supported                                                  |
 | ------------ | ----------- | ---------------------------------------------------------- |
 | Raspberry Pi | Works       | Any model with Raspberry Pi OS and `/dev/hwrng`            |
 | ESP32        | Planned     | Any ESP32 board                                            |

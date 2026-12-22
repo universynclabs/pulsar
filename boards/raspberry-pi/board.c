@@ -18,7 +18,7 @@
 
 #include "../../core/board.h"
 #include "../../core/pulsar.h"
-#include "board_pi.h"
+#include "board_raspberry_pi.h"
 
 #define MS_PER_SECOND 1000
 #define NS_PER_MS 1000000
@@ -44,7 +44,7 @@ typedef struct {
     char error[CURL_ERROR_SIZE];
 } request;
 
-static board_pi_options options;
+static board_raspberry_pi_options options;
 static int random_device_fd = -1;
 static bool was_generator_trusted = true;
 static CURLM *requests_in_flight;
@@ -141,12 +141,12 @@ static int check_random_device(void) {
         return 0;
     }
 #endif
-    board_log("%s is not the hardware random generator", BOARD_PI_HARDWARE_RANDOM_DEVICE);
+    board_log("%s is not the hardware random generator", BOARD_RASPBERRY_PI_HARDWARE_RANDOM_DEVICE);
     return -1;
 }
 
 static int open_random_device(void) {
-    const char *path = BOARD_PI_HARDWARE_RANDOM_DEVICE;
+    const char *path = BOARD_RASPBERRY_PI_HARDWARE_RANDOM_DEVICE;
 
 #ifdef PULSAR_DEVELOPMENT
     if (options.random_device != NULL) {
@@ -165,7 +165,7 @@ static int open_random_device(void) {
     return check_random_device() == 0 && check_active_generator() == 0 ? 0 : -1;
 }
 
-int board_pi_start(const board_pi_options *chosen_options) {
+int board_raspberry_pi_start(const board_raspberry_pi_options *chosen_options) {
     options = *chosen_options;
 
     if (mkdir(options.directory, S_IRWXU) != 0 && errno != EEXIST) {

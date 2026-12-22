@@ -1,5 +1,5 @@
 /*
- * Device settings are a text with one "name = value" per line.
+ * Pulsar settings are a text with one "name = value" per line.
  * "url" may appear up to PULSAR_MAX_DESTINATIONS times. Lines starting with # are comments.
  * A setting that is not in the text takes the default of the profile.
  */
