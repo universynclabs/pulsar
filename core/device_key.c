@@ -49,7 +49,7 @@ int pulsar_device_key_load_or_create(pulsar_device_key *key, bool *was_created) 
 
     *was_created = false;
     if (read_stored_seed(seed, &is_stored) != 0) {
-        /* The key is the identity of the Pulsar. Only a missing key is ever created. */
+        /* A key is created only when none is stored. */
         board_log("The device key is stored but cannot be read. No new key is created.");
         return -1;
     }

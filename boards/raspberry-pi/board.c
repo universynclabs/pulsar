@@ -113,7 +113,7 @@ static bool is_trusted_generator(const char *name) {
 
 /*
  * Fails unless Linux reads its numbers from a generator inside the chip.
- * Logs only when the answer changes: this runs at every draw.
+ * Logs only when the result changes: this runs before every read.
  */
 static int check_active_generator(void) {
     char name[GENERATOR_NAME_SIZE] = "unknown";
@@ -183,7 +183,7 @@ int board_raspberry_pi_start(const board_raspberry_pi_options *chosen_options) {
     return requests_in_flight != NULL && request_headers != NULL ? 0 : -1;
 }
 
-/* The active generator is checked at every draw: Linux lets it be switched while running. */
+/* The active generator is verified before every read: Linux allows switching it at runtime. */
 int board_random(uint8_t *bytes, size_t byte_count) {
     size_t filled = 0;
 
@@ -278,7 +278,7 @@ void board_wait_until(int64_t unix_ms) {
         if (board_clock(&now_ms, &is_set) != 0 || now_ms >= unix_ms) {
             return;
         }
-        /* Short polls notice a clock that the network has just corrected. */
+        /* Short polls detect a clock correction from the network. */
         int64_t remaining_ms = unix_ms - now_ms;
         int poll_ms = remaining_ms < MAX_POLL_MS ? (int)remaining_ms : MAX_POLL_MS;
         curl_multi_poll(requests_in_flight, NULL, 0, poll_ms, NULL);
@@ -347,7 +347,7 @@ int board_storage_read(const char *name, char *text, size_t text_size, bool *is_
     return 0;
 }
 
-/* Writes a new file, then renames it, so a power cut never leaves half a file. */
+/* Writes a new file, then renames it: a power loss leaves no partial file. */
 int board_storage_write(const char *name, const char *text, bool is_secret) {
     char path[PATH_SIZE];
     char new_path[PATH_SIZE + sizeof(".new")];

@@ -11,7 +11,7 @@ Group=pulsar
 Restart=always
 RestartSec=5
 
-# The Pulsar only needs its own folder, the hardware generator and the network.
+# Access is limited to the Pulsar folder, the hardware generator and the network.
 StateDirectory=pulsar
 StateDirectoryMode=0700
 NoNewPrivileges=yes

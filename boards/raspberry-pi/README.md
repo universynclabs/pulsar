@@ -1,10 +1,10 @@
 # Pulsar on a Raspberry Pi
 
-Works on any model with Raspberry Pi OS and `/dev/hwrng`. Reference board: Raspberry Pi 4.
+Supported: any model with Raspberry Pi OS and `/dev/hwrng`. Reference board: Raspberry Pi 4.
 
 ## 1. Flash
 
-With [Raspberry Pi Imager](https://www.raspberrypi.com/software/), write **Raspberry Pi OS Lite (64-bit)** to the memory card. In the settings, set a hostname, a user, your Wi-Fi, and turn on SSH.
+Write **Raspberry Pi OS Lite (64-bit)** to the memory card with [Raspberry Pi Imager](https://www.raspberrypi.com/software/). In the Imager settings, set the hostname, the user and the Wi-Fi, and enable SSH.
 
 ## 2. Connect
 
@@ -30,13 +30,13 @@ make PROFILE=universync   # or: make
 sudo boards/raspberry-pi/install.sh build/pulsar-universync
 ```
 
-The Pulsar now starts at every boot, as its own `pulsar` user. The script prints its public key. Give this key to the receiving server.
+The script installs a service that starts at every boot and runs as the `pulsar` user. It enables network time and prints the public key.
 
-A Pulsar sends nothing until the network has set the clock. The script turns network time on.
+No pulse is sent while the clock is not synchronized with the network.
 
 ## 5. Settings
 
-The generic profile needs a web address. The universync profile needs nothing.
+The generic profile requires one `url`. The universync profile requires no setting.
 
 ```bash
 sudo nano /var/lib/pulsar/pulsar.conf
@@ -51,14 +51,14 @@ interval_seconds = 1
 
 ## Commands
 
-| To                | Run                           |
-| ----------------- | ----------------------------- |
-| Follow the Pulsar | `journalctl -u pulsar -f`     |
-| Check it runs     | `systemctl status pulsar`     |
-| Check the clock   | `timedatectl`                 |
-| Show the key      | `sudo -u pulsar pulsar key`   |
-| Stop              | `sudo systemctl stop pulsar`  |
-| Start             | `sudo systemctl start pulsar` |
+| Action         | Command                       |
+| -------------- | ----------------------------- |
+| Follow the log | `journalctl -u pulsar -f`     |
+| Service status | `systemctl status pulsar`     |
+| Clock status   | `timedatectl`                 |
+| Public key     | `sudo -u pulsar pulsar key`   |
+| Stop           | `sudo systemctl stop pulsar`  |
+| Start          | `sudo systemctl start pulsar` |
 
 ## Update
 
@@ -68,7 +68,7 @@ make PROFILE=universync
 sudo boards/raspberry-pi/install.sh build/pulsar-universync
 ```
 
-The device key and the settings are kept.
+The device key and the settings are preserved.
 
 ## Remove
 
@@ -77,4 +77,4 @@ sudo systemctl disable --now pulsar
 sudo rm /etc/systemd/system/pulsar.service /usr/local/bin/pulsar /etc/udev/rules.d/60-pulsar-hwrng.rules
 ```
 
-The device key stays in `/var/lib/pulsar`.
+The device key is not removed. It remains in `/var/lib/pulsar`.

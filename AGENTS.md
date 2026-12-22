@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Rules for anyone who changes this code, human or AI.
+Rules for every change to this code.
 
-Pulsar is firmware that draws a random number from a hardware generator, signs it and sends it. See `README.md`.
+Pulsar is firmware that reads a random number from a hardware generator, signs it and sends it. See `README.md`.
 
 ## Commands
 
@@ -15,12 +15,12 @@ Every change passes `make check`.
 
 ## Code
 
-- Readable and maintainable come first. Short functions that do one thing.
+- Readability and maintainability first. Short, single-purpose functions.
 - C11, formatted by clang-format, checked by clang-tidy. Warnings are errors.
-- `core/` is plain C and knows no board. Anything specific to a board lives in `boards/`, behind `core/board.h`.
-- No new dependency. libsodium everywhere, libcurl on Linux, nothing else.
+- `core/` is board-independent C. Board-specific code is in `boards/` and implements `core/board.h`.
+- Dependencies: libsodium on every board, libcurl on Linux. No other dependency.
 - Functions return 0 on success and -1 on failure, unless they return a length.
-- Core changes come with a test in `tests/`.
+- Every core change includes a test in `tests/`.
 
 ## Names
 
@@ -28,23 +28,24 @@ Every change passes `make check`.
 - Public functions of the core start with `pulsar_`, those of a board with `board_`.
 - Constants are `UPPER_CASE` and carry their unit: `_MS`, `_SECONDS`, `_BYTES`, `_BITS`.
 - `_SIZE` counts the ending zero of a text. `_LENGTH` does not.
-- Booleans read as a fact: `is_set`, `has_waited`, `was_created`.
-- No magic number. Give it a name.
+- Booleans are named as a fact: `is_set`, `has_waited`, `was_created`.
+- No magic number. Every constant is named.
 
 ## Comments
 
 - Minimal. Obvious code gets no comment.
-- A comment says why, or states a rule the code cannot show.
+- A comment states the reason, or a rule the code cannot show.
+- Neutral, factual, technical. The firmware is described by what it does, with no figurative verb.
 - A comment describes the code as it is. It never mentions a past choice, a change or a decision.
 
 ## Never
 
 - Change a pulse without raising its `version`. A pulse is its six fields, their lower case hex and the text that is signed.
-- Mix anything into the number, or read it from anything but the hardware generator by default.
+- Modify the output of the generator, or read the number from another source in a standard build.
 - Send, log or copy the secret half of the device key.
-- Keep a pulse to send it later, or send it twice to the same address.
-- Make a Pulsar update itself.
+- Queue or retry a pulse, or send it twice to the same address.
+- Add self-update.
 
 ## Documents
 
-Plain English, short, standalone. No em dashes and no semicolons.
+Plain English, short, standalone. Neutral, factual, technical, as in a datasheet. No em dashes and no semicolons.

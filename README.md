@@ -1,10 +1,10 @@
 # Pulsar
 
-A Pulsar draws a random number from a hardware generator at every interval, signs it and sends it. That is its only job.
+Pulsar is firmware. At a fixed interval, it reads a random number from a hardware generator, signs it and sends it.
 
 ## Pulse
 
-One small JSON message, sent as an HTTP `POST`.
+A JSON object, sent as an HTTP `POST`.
 
 ```json
 {
@@ -17,20 +17,25 @@ One small JSON message, sent as an HTTP `POST`.
 }
 ```
 
-`time` is ISO 8601 in UTC, to the second. The `Z` at the end means UTC.
+| Field              | Value                                            |
+| ------------------ | ------------------------------------------------ |
+| `version`          | Format version                                   |
+| `public_key`       | Ed25519 public key, lower case hex               |
+| `time`             | ISO 8601, UTC, one-second resolution             |
+| `interval_seconds` | Interval between two pulses                      |
+| `random_number`    | Output of the hardware generator, lower case hex |
+| `signature`        | Ed25519 signature, lower case hex                |
 
-The public key, the number and the signature are lower case hex, as in public randomness beacons.
+Signed message: the five other fields in the order above, one per line.
 
-The signature is Ed25519 over the five other values, in this order, one per line.
+## Behaviour
 
-## Rules
-
-- **Hardware randomness only.** The number goes into the pulse as the generator gave it. The Pulsar checks at every draw that the generator is the one inside the chip, and sends nothing otherwise.
-- **Pure sender.** Each pulse is sent once, live. A lost pulse is never sent later.
-- **The device key stays on the board.** It is created at first start. Only the public half is shown.
-- **Exact time.** The time of a pulse is its identity. Nothing is sent until the network has set the clock, and time only moves forward.
-- **Up to three web addresses.** A slow one never delays the others.
-- **Manual updates.** A Pulsar never updates itself.
+- **Random source.** The hardware generator of the chip. Its output is sent unmodified. The source is verified before every read. If verification fails, no pulse is sent.
+- **Delivery.** One attempt per pulse and per address. No retry, no queue.
+- **Device key.** Generated at first start and stored on the board. Only the public key is exposed.
+- **Time.** The time identifies the pulse. No pulse is sent while the clock is not synchronized with the network. Pulse time is strictly increasing.
+- **Destinations.** 1 to 3 web addresses. Sends are independent.
+- **Updates.** Manual. No self-update.
 
 ## Boards
 
@@ -47,7 +52,7 @@ How-to: [Raspberry Pi](boards/raspberry-pi/README.md)
 
 ## Build
 
-Needs a C compiler, libsodium and libcurl. `make check` also needs clang-format and clang-tidy.
+Requires a C compiler, libsodium and libcurl. `make check` also requires clang-format and clang-tidy.
 
 ```bash
 make                      # build/pulsar-generic
@@ -55,17 +60,17 @@ make PROFILE=universync   # build/pulsar-universync
 make check                # lint, build and test
 ```
 
-A profile only sets the defaults. The universync profile sends to the Universync service with no settings.
+A profile sets the default settings of a build. The universync profile sets the Universync service as the default `url`.
 
 ## Run
 
 ```bash
 pulsar key    # show the public key
-pulsar once   # draw one pulse and print it
-pulsar run    # draw, sign and send at every interval
+pulsar once   # print one pulse
+pulsar run    # send a pulse at every interval
 ```
 
-Settings live in `pulsar.conf`, next to `device.key`, in `/var/lib/pulsar` or the folder given with `--dir`. Every line is optional except one `url` on the generic profile.
+Settings are read from `pulsar.conf`, in the same folder as `device.key`: `/var/lib/pulsar`, or the folder given with `--dir`. All settings are optional. The generic profile requires one `url`.
 
 ```
 url = https://example.com/pulse
@@ -81,7 +86,7 @@ interval_seconds = 1
 
 ## Development
 
-A normal build reads only the hardware generator and refuses to start without it. A development build can read its numbers elsewhere, and says so at every start.
+A standard build exits at start if the hardware generator is not available. A development build accepts another random source with `--random-device` and logs it at every start.
 
 ```bash
 brew install libsodium   # macOS
@@ -90,18 +95,18 @@ mkdir -p .pulsar && echo "url = http://localhost:8787/" > .pulsar/pulsar.conf
 build/pulsar-generic-dev run --dir .pulsar --random-device /dev/urandom --verbose
 ```
 
-On Linux, add `--trust-clock` if the Pulsar keeps waiting for the clock.
+`--trust-clock` skips the clock synchronization check on Linux.
 
 ## Code
 
 ```
-core/       plain C, the same on every board
-boards/     one layer per family, behind core/board.h
-profiles/   the defaults of each build
+core/       board-independent C
+boards/     one layer per board family, implements core/board.h
+profiles/   default settings of each build
 tests/      unit tests of the core
 ```
 
-Rules for contributors are in [AGENTS.md](AGENTS.md).
+Contribution rules: [AGENTS.md](AGENTS.md).
 
 ## Licence
 

@@ -1,4 +1,4 @@
-/* A board made of memory. A test sets its state, runs the core and reads what it did. */
+/* In-memory board. A test sets its state, runs the core and reads the result. */
 #ifndef PULSAR_FAKE_BOARD_H
 #define PULSAR_FAKE_BOARD_H
 

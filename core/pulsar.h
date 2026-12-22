@@ -1,4 +1,4 @@
-/* Pulsar core: plain C, the same on every board. */
+/* Pulsar core: board-independent C. */
 #ifndef PULSAR_H
 #define PULSAR_H
 

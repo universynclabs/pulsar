@@ -12,10 +12,10 @@
 /* Fills bytes from the hardware random generator only. */
 int board_random(uint8_t *bytes, size_t byte_count);
 
-/* is_set stays false until the network has set the clock. */
+/* is_set is false while the clock is not synchronized with the network. */
 int board_clock(int64_t *unix_ms, bool *is_set);
 
-/* Waits until the clock reaches unix_ms, while sends in flight keep moving. */
+/* Waits until the clock reaches unix_ms. Sends in flight progress during the wait. */
 void board_wait_until(int64_t unix_ms);
 
 /* Starts one HTTP POST and returns. The result goes to pulsar_report_send_result. */

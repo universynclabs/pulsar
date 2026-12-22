@@ -53,7 +53,7 @@ static void log_outcome(int destination, const char *pulse_time, send_outcome ou
     }
 }
 
-/* Logs a destination only when its outcome changes: one line per send would be 86,400 a day. */
+/* Logs a destination only when its outcome changes, to bound the log volume. */
 void pulsar_report_send_result(int destination, const char *pulse_time, int http_status,
                                const char *detail) {
     if (destination < 0 || destination >= PULSAR_MAX_DESTINATIONS) {
@@ -163,7 +163,7 @@ int pulsar_run(const pulsar_device_key *key, const pulsar_settings *settings,
         if (wait_for_next_pulse_time(interval_ms, &pulse_seconds, &is_clock_set) != 0) {
             return -1;
         }
-        /* The network can step the clock back. The time of a pulse only moves forward. */
+        /* Pulse time is strictly increasing, even when the network steps the clock back. */
         if (!is_clock_set || pulse_seconds <= last_pulse_seconds) {
             continue;
         }
@@ -194,7 +194,7 @@ int pulsar_run(const pulsar_device_key *key, const pulsar_settings *settings,
         }
     }
 
-    /* Lets the last sends finish. */
+    /* Waits for the sends in flight. */
     board_wait_until((last_pulse_seconds * MS_PER_SECOND) + PULSAR_SEND_TIMEOUT_MS + MS_PER_SECOND);
     return 0;
 }

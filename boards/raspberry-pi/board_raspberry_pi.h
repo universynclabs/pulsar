@@ -10,7 +10,7 @@ typedef struct {
     const char *directory; /* holds the device key and the settings */
 #ifdef PULSAR_DEVELOPMENT
     const char *random_device; /* replaces the hardware generator */
-    bool trust_clock;          /* skips asking Linux whether the network set the clock */
+    bool trust_clock;          /* skips the clock synchronization check */
 #endif
 } board_raspberry_pi_options;
 

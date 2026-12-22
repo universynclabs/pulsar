@@ -20,19 +20,19 @@ if [ ! -c /dev/hwrng ]; then
     exit 1
 fi
 
-# A user of its own, with no login and no home.
+# Dedicated system user: no login, no home.
 if ! id pulsar >/dev/null 2>&1; then
     useradd --system --no-create-home --shell /usr/sbin/nologin pulsar
 fi
 
-# Only root reads the hardware generator by default. Let the pulsar group read it too.
+# /dev/hwrng is readable by root only by default. Grants read access to the pulsar group.
 cat > /etc/udev/rules.d/60-pulsar-hwrng.rules <<'RULE'
 SUBSYSTEM=="misc", KERNEL=="hw_random", GROUP="pulsar", MODE="0440"
 RULE
 udevadm control --reload
 udevadm trigger --name-match=hwrng
 
-# A Pulsar sends nothing until the network has set the clock.
+# No pulse is sent while the clock is not synchronized with the network.
 timedatectl set-ntp true
 
 install -m 0755 "$program" /usr/local/bin/pulsar
