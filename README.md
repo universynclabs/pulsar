@@ -1,6 +1,8 @@
 # Pulsar
 
-Pulsar is firmware. At a fixed interval, it reads a random number from a hardware generator, signs it and sends it.
+Pulsar is firmware for small boards. At a fixed interval, it reads a random number from the hardware generator of the board, signs it and sends it to a web address.
+
+Runs on Raspberry Pi. ESP32 is planned.
 
 ## Pulse
 
